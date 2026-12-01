@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 class AsyncTCPScanner:
     """Perform asynchronous TCP-connect scans on collections of target
     hosts and ports."""
+    # Hedef adres ve portları asenkron TCP bağlantısıyla tarayan ana sınıf.
 
     def __init__(
         self,
@@ -82,6 +83,7 @@ class AsyncTCPScanner:
         }
         """
         try:
+        # Belirtilen timeout süresi içinde bağlantı kurulmazsa işlemi durdur.
             _reader, writer = await asyncio.wait_for(
                 asyncio.open_connection(address, port), timeout=self.timeout
             )
@@ -97,6 +99,7 @@ class AsyncTCPScanner:
             else:
                 reason = "Network error"
         try:
+            # Port numarasına karşılık gelen standart servis adını bul; bulunamazsa "unknown" yaz.
             service = socket.getservbyport(port)
         except OSError:
             service = "unknown"
@@ -104,6 +107,7 @@ class AsyncTCPScanner:
 
     async def _run(self) -> None:
         with self._timer():
+            # Her port ve hedef ikilisi için asenkron tarama görevi oluştur.
             async with asyncio.TaskGroup() as tg:
                 for port in self.ports:
                     for target in self.targets:
@@ -112,3 +116,4 @@ class AsyncTCPScanner:
 
     def execute(self) -> None:
         asyncio.run(self._run())
+        
